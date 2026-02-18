@@ -22,7 +22,7 @@ pub fn is_identifier_start(ch: char) -> bool {
 }
 
 pub fn is_identifier_continue(ch: char) -> bool {
-    ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '$' | '.')
+    ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '$' | '.' | '^')
 }
 
 pub fn lex_identifier(line: &str, start: usize) -> usize {

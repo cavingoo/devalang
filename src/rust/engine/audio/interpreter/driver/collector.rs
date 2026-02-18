@@ -725,18 +725,40 @@ pub fn collect_events(interpreter: &mut AudioInterpreter, statements: &[Statemen
                 if path.exists() {
                     match crate::language::preprocessor::loader::load_module_exports(path) {
                         Ok(exports) => {
-                            for name in names {
-                                if let Some(val) = exports.variables.get(name) {
+                            // Check if we need to import all
+                            let import_all = names.contains(&"*".to_string());
+                            
+                            if import_all {
+                                // Import all variables
+                                for (name, val) in &exports.variables {
                                     interpreter.variables.insert(name.clone(), val.clone());
-                                } else if let Some(group_body) = exports.groups.get(name) {
+                                }
+                                // Import all groups
+                                for (name, group_body) in &exports.groups {
                                     interpreter.groups.insert(name.clone(), group_body.clone());
-                                } else if let Some(pattern_stmt) = exports.patterns.get(name) {
+                                }
+                                // Import all patterns
+                                for (name, pattern_stmt) in &exports.patterns {
                                     interpreter.variables.insert(
                                         name.clone(),
                                         Value::Statement(Box::new(pattern_stmt.clone())),
                                     );
-                                } else {
-                                    log_warn!(logger, "Import: '{}' not found in {}", name, source);
+                                }
+                            } else {
+                                // Original import specific names
+                                for name in names {
+                                    if let Some(val) = exports.variables.get(name) {
+                                        interpreter.variables.insert(name.clone(), val.clone());
+                                    } else if let Some(group_body) = exports.groups.get(name) {
+                                        interpreter.groups.insert(name.clone(), group_body.clone());
+                                    } else if let Some(pattern_stmt) = exports.patterns.get(name) {
+                                        interpreter.variables.insert(
+                                            name.clone(),
+                                            Value::Statement(Box::new(pattern_stmt.clone())),
+                                        );
+                                    } else {
+                                        log_warn!(logger, "Import: '{}' not found in {}", name, source);
+                                    }
                                 }
                             }
                         }

@@ -10,3 +10,5 @@ package-lock.json
 # Environment files
 .env
 .env.*
+
+out-tsc/bin/devalang-x86_64-unknown-linux-gnu

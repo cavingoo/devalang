@@ -23,8 +23,36 @@ fn parse_import_directive(
     line_number: usize,
     file_path: &std::path::Path,
 ) -> Result<Statement> {
-    // syntax: import { a, b } from "path"
+    // syntax: import { a, b } from "path" or import * from "path"
     let rest = line["import".len()..].trim();
+    
+    // Check for import * syntax
+    if rest.starts_with("*") {
+        let after = rest[1..].trim();
+        let from_prefix = "from";
+        if after.starts_with(from_prefix) {
+            let path_part = after[from_prefix.len()..].trim();
+            let raw = path_part.trim().trim_matches('"');
+            // Resolve relative to file_path
+            let base = file_path
+                .parent()
+                .unwrap_or_else(|| std::path::Path::new("."));
+            let joined = base.join(raw);
+            let path = joined.to_string_lossy().to_string();
+            return Ok(Statement::new(
+                StatementKind::Import {
+                    names: vec!["*".to_string()],
+                    source: path,
+                },
+                Value::Null,
+                0,
+                line_number,
+                1,
+            ));
+        }
+    }
+    
+    // Original import { a, b } syntax
     if let Some(open) = rest.find('{') {
         if let Some(close) = rest.find('}') {
             let names = rest[open + 1..close]
@@ -57,7 +85,7 @@ fn parse_import_directive(
         }
     }
     Err(anyhow!(
-        "Invalid import syntax. Use: import {{ a, b }} from \"path\""
+        "Invalid import syntax. Use: import {{ a, b }} from \"path\" or import * from \"path\""
     ))
 }
 
