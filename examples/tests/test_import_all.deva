@@ -1,0 +1,6 @@
+# Test file for import * functionality
+
+import * from "./test_import_all_module.deva"
+
+print "Test variable:", testVar
+call testFunction()

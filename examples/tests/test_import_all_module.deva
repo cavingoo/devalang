@@ -1,0 +1,14 @@
+# Test module for import * functionality
+export {
+    testVar,
+    testFunction,
+    testPattern
+}
+
+let testVar = 42
+
+function testFunction() {
+    print "Hello from test function"
+}
+
+pattern testPattern = "x--- x---"
